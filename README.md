@@ -22,7 +22,7 @@ pkg install git
 pip install colorama 
 pip install requests
 git clone https://github.com/chicolisto7/Chicolisto-ban
-cd Updated-ban
+cd Chicolisto-ban
 python ban.py
 ```
 
@@ -31,13 +31,13 @@ python ban.py
 ```bash
 sudo apt update && sudo apt install python3 python3-pip git
 pip3 install colorama requests 
-https://github.com/CRYPTOLORD25/Updated-ban
-cd Updated-ban
+https://github.com/chicolisto7/Chicolisto-ban
+cd Chicolisto-ban
 python3 ban.py
 ```
 
 <p align="center">
-  <img src="https://readme-typing-svg.demolab.com?font=Fira+Code&size=24&duration=4000&pause=1000&color=0A7BE1&center=true&vCenter=true&width=600&lines=Crypto+Lord+Banning+Tools;Coded+by+Crypto+Lord+himself" alt="Typing SVG" />
+  <img src="https://readme-typing-svg.demolab.com?font=Fira+Code&size=24&duration=4000&pause=1000&color=0A7BE1&center=true&vCenter=true&width=600&lines=Chicolisto+Banning+Tools;Coded+by+Crypto+Lord+himself" alt="Typing SVG" />
 </p>
 
 ---
