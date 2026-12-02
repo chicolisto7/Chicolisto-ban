@@ -20,7 +20,7 @@ pkg install python
 pkg install python-pip
 pkg install git
 pip install colorama 
-pip install requests
+pip install requests colorama python-dotenv
 git clone https://github.com/chicolisto7/Chicolisto-ban
 cd Chicolisto-ban
 python ban.py
