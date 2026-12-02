@@ -3,6 +3,12 @@ import getpass
 import time
 import re
 import os
+import ssl
+import socket
+from email.message import EmailMessage
+from dotenv import load_dotenv
+
+load_dotenv()
 import random
 import requests
 from itertools import cycle
@@ -16,21 +22,16 @@ init(autoreset=True)
 tool_username = "admin"
 tool_password = "admins"
 
-# ===== Your personal Gmail credentials =====
-gmail_accounts = [
-    {"email": "managerhimself032@gmail.com", "password": "inagtgypnpyweleu"},
-    {"email": "arsheeqarsheeqq@gmail.com", "password": "pkkqfactxwkpvzgc"},
-    {"email": "unknownhimself6@gmail.com", "password": "uupfjdufriwrdgop"},
-    {"email": "cryptolord25ss@gmail.com", "password": "lczszqjxovvbuxco"},
-    {"email": "himselfdev759@gmail.com", "password": "fpwncioanqohseix"},
-]
+# ===== Secure Gmail Configuration =====
+SMTP_EMAIL = os.getenv("SMTP_EMAIL", "").strip()
+SMTP_APP_PASSWORD = os.getenv("SMTP_APP_PASSWORD", "").replace(" ", "")
+WA_APPEAL_TO = os.getenv("WA_APPEAL_TO", "").strip()
 
-# rotate accounts automatically
-account_cycle = cycle(gmail_accounts)
+# ===== WhatsApp Cloud API =====
+ACCESS_TOKEN = os.getenv("ACCESS_TOKEN", "").strip()
+PHONE_NUMBER_ID = os.getenv("PHONE_NUMBER_ID", "").strip()
 
-# ===== WhatsApp Business API credentials =====
-ACCESS_TOKEN = "EAAJgi17vyDYBPTGf8m4LNp0xFdUozhBKS6PTnrElQdSZCIRZCnuLFmBigzRvB4ZCUI8EBNuNZCFZBfG5e11ehZBujToi9S6zYQ3HSmDZBPNQHZBFFrd3ntSZAl6lRZAOa86mOZCp60VaaCMhgUN6s68EEvYSEJXlaIk9iiB7xe1rlZBKbEVf7YiIADUZA0kHuO9nr0QZDZD"
-PHONE_NUMBER_ID = "669101662914614"
+GRAPH_API_VERSION = "v27.0"
 
 # ===== WhatsApp support emails (expanded list) =====
 support_emails = [
@@ -56,7 +57,10 @@ def typewriter(text, delay=0.05):
         time.sleep(delay)
 
 def check_whatsapp_number(phone):
-    url = f"https://graph.facebook.com/v19.0/{PHONE_NUMBER_ID}/contacts"
+    url = (
+    f"https://graph.facebook.com/"
+    f"{GRAPH_API_VERSION}/{PHONE_NUMBER_ID}/contacts"
+)
     headers = {
         "Authorization": f"Bearer {ACCESS_TOKEN}",
         "Content-Type": "application/json"
@@ -91,50 +95,81 @@ def check_whatsapp_number(phone):
 # ===== Email Sender Helper =====
 def send_email(subject, body, max_emails=None):
     """
-    Sends the given subject/body to every address in support_emails using rotating gmail_accounts.
-    Returns (success_count, fail_count)
+    Send one legitimate account appeal email.
+    Uses Gmail SSL with timeout and controlled retries.
     """
-    success = 0
-    fail = 0
 
-    # pick next account from cycle
-    account = next(account_cycle)
-    your_email = account["email"]
-    your_app_password = account["password"]
+    if not SMTP_EMAIL or not SMTP_APP_PASSWORD:
+        print(Fore.RED + "\n❌ Gmail credentials are missing.")
+        return 0, 1
 
-    try:
-        server = smtplib.SMTP("smtp.gmail.com", 587)
-        server.ehlo()
-        server.starttls()
-        server.login(your_email, your_app_password)
-    except Exception as e:
-        print(Fore.RED + f"\n❌ SMTP login failed for {your_email}: {e}\n")
-        return (0, len(support_emails))
+    if not WA_APPEAL_TO or "@" not in WA_APPEAL_TO:
+        print(Fore.RED + "\n❌ Configure a verified appeal recipient.")
+        return 0, 1
 
-    total = len(support_emails) if max_emails is None else min(len(support_emails), max_emails)
-    for i, email in enumerate(support_emails[:total], 1):
+    msg = EmailMessage()
+    msg["From"] = SMTP_EMAIL
+    msg["To"] = WA_APPEAL_TO
+    msg["Subject"] = subject
+    msg.set_content(body)
+
+    context = ssl.create_default_context()
+
+    for attempt in range(1, 4):
         try:
-            msg = MIMEMultipart()
-            msg['From'] = your_email
-            msg['To'] = email
-            msg['Subject'] = subject
-            msg.attach(MIMEText(body, 'plain'))
+            print(
+                Fore.YELLOW +
+                f"\nConnecting to Gmail ({attempt}/3)..."
+            )
 
-            server.send_message(msg)
-            success += 1
-            print(Fore.GREEN + f"   [{i}/{total}] Sent to {email} ✅")
-            time.sleep(0.2)
-        except Exception as e:
-            fail += 1
-            print(Fore.RED + f"   [{i}/{total}] Failed to send to {email}: {e}")
-            time.sleep(0.2)
+            with smtplib.SMTP_SSL(
+                "smtp.gmail.com",
+                465,
+                timeout=30,
+                context=context
+            ) as server:
 
-    try:
-        server.quit()
-    except Exception:
-        pass
+                server.ehlo()
+                server.login(
+                    SMTP_EMAIL,
+                    SMTP_APP_PASSWORD
+                )
 
-    return (success, fail)
+                server.send_message(msg)
+
+            print(
+                Fore.GREEN +
+                "\n✅ Email accepted by Gmail SMTP."
+            )
+
+            return 1, 0
+
+        except smtplib.SMTPAuthenticationError:
+            print(
+                Fore.RED +
+                "\n❌ Gmail authentication failed."
+                "\nCheck your App Password."
+            )
+            return 0, 1
+
+        except (
+            smtplib.SMTPException,
+            socket.timeout,
+            ssl.SSLError,
+            OSError
+        ) as error:
+
+            print(
+                Fore.RED +
+                f"\n❌ SMTP connection error: {error}"
+            )
+
+            if attempt < 3:
+                time.sleep(attempt * 3)
+
+    print(Fore.RED + "\n❌ SMTP failed after 3 attempts.")
+
+    return 0, 1
 
 # ===== Login screen =====
 while True:
