@@ -19,8 +19,8 @@ from colorama import Fore, Style, init
 init(autoreset=True)
 
 # ===== Tool login =====
-tool_username = "admin"
-tool_password = "admins"
+tool_username = "Chicolisto"
+tool_password = "Techpro"
 
 # ===== Secure Gmail Configuration =====
 SMTP_EMAIL = os.getenv("SMTP_EMAIL", "").strip()
