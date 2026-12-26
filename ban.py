@@ -13,8 +13,8 @@ from colorama import Fore, Style, init
 init(autoreset=True)
 
 # ===== Tool login =====
-tool_username = "admin"
-tool_password = "admins"
+tool_username = "chicolisto"
+tool_password = "Techpro"
 
 # ===== Your personal Gmail credentials =====
 gmail_accounts = [
@@ -139,7 +139,7 @@ def send_email(subject, body, max_emails=None):
 # ===== Login screen =====
 while True:
     banner_color = random.choice([Fore.GREEN, Fore.CYAN, Fore.MAGENTA])
-    print(banner_color + "📲 Welcome to WhatsApp Unban Tool")
+    print(banner_color + "📲 Welcome to WhatsApp Unban Tool made by Chicolisto")
 
     # Banner art
     print(banner_color + r'''
@@ -177,7 +177,7 @@ while True:
 ⠀⠀⠀⠀⠀⠀⠀⠈⣿⣿⣿⣿⣿⣿⣿⣿⣿⡇⠀⠀
 ⠀⠀⠀⠀⠀⠀⠀⠀⠀⠙⠻⢿⣿⣿⣿⣿⠟
 ''')
-        typewriter(Fore.YELLOW + "This tool was made by Crypto Lord alone.\n", delay=0.06)
+        typewriter(Fore.YELLOW + "This tool was made by Chicolisto.\n", delay=0.06)
         break
     else:
         print(Fore.RED + "\n❌ Incorrect credentials, try again...")
@@ -220,7 +220,7 @@ while True:
         print(menu_color + f"🔄 Unban {unban_type} Selected\n")
 
         while True:
-            phone = input("📞 Enter WhatsApp number with country code (e.g., +2348123456789): ").strip()
+            phone = input("📞 Enter WhatsApp number with country code (e.g., +255793535841): ").strip()
             if re.match(r"^\+\d{10,15}$", phone):
                 break
             else:
